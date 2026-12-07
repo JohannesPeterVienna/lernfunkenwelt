@@ -1,12 +1,19 @@
 import { pruefe, STATUS_TEXT } from './lib/foerdercheck.js';
 import { heuteLokal } from './lib/datum.js';
-import { el, lies, schreib, SCHLUESSEL } from './speicher.js';
+import { el, lies, schreib, download, SCHLUESSEL } from './speicher.js';
 
 const form = document.getElementById('fc-form');
 const out = document.getElementById('fc-result');
 const landSel = form.elements.land;
 const regionSel = form.elements.region;
 let daten = null;
+let letzterBericht = '';
+let eingabeVersion = 0;
+const exportButton = document.getElementById('fc-export');
+exportButton.addEventListener('click', () => {
+  if (letzterBericht) download('weiterbildung-foerdercheck.txt', letzterBericht, 'text/plain;charset=utf-8');
+});
+form.addEventListener('input', () => { eingabeVersion++; exportButton.hidden = true; letzterBericht = ''; });
 
 const REGIONEN = {
   AT: [['W', 'Wien'], ['OOE', 'Oberösterreich'], ['NOE', 'Niederösterreich'], ['B', 'Burgenland'], ['ST', 'Steiermark'], ['K', 'Kärnten'], ['S', 'Salzburg'], ['T', 'Tirol'], ['V', 'Vorarlberg']],
@@ -63,6 +70,8 @@ function zeige(res) {
     // Spalten-Layout: der Punkt nimmt die erste Spalte ein
     out.append(box);
   }
+  letzterBericht = ['Lernfunkenwelt – persönliche Förder-Checkliste', 'Erstellt: ' + heuteLokal(), 'Orientierung, keine Förderzusage. Vor Kursbuchung und Antrag alle Bedingungen bei der Förderstelle bestätigen.', '', ...res.ergebnisse.flatMap(r => [r.name + ': ' + STATUS_TEXT[r.status], r.grund, 'Nächster Schritt: ' + (r.schritt || 'Förderstelle kontaktieren'), 'Quelle: ' + r.quelle_url, 'Quellenstand: ' + datum(r.stand) + ' · zuletzt geprüft: ' + datum(r.geprueft_am), '']), 'Zum Beratungsgespräch bereithalten: Kursangebot mit Anbieter, Beginn, Dauer, Stunden und Kosten; Fragen zu Antragszeitpunkt, Anerkennung des Kurses und Kombination mit anderen Förderungen. Unterlagen nur über den offiziellen Kanal der Förderstelle senden.'].join('\n');
+  exportButton.hidden = false;
   const ziel = document.getElementById('fc-weiter');
   if (ziel) ziel.hidden = false;
   document.getElementById('fc-ergebnis').focus();
@@ -70,12 +79,21 @@ function zeige(res) {
 
 form.addEventListener('submit', async ev => {
   ev.preventDefault();
+  if (!form.reportValidity()) return;
+  exportButton.hidden = true; letzterBericht = '';
+  const version = ++eingabeVersion;
   const w = werte();
   if (form.elements.merken.checked) schreib(SCHLUESSEL.check, w); else { try { localStorage.removeItem(SCHLUESSEL.check); } catch {} }
   try {
-    if (!daten) daten = await (await fetch('/data/foerderungen.json', { cache: 'no-cache' })).json();
+    if (!daten) {
+      const antwort = await fetch('/data/foerderungen.json', { cache: 'no-cache' });
+      if (!antwort.ok) throw new Error('Daten nicht verfügbar');
+      daten = await antwort.json();
+    }
+    if (version !== eingabeVersion) return;
     zeige(pruefe(daten, w, heuteLokal()));
   } catch (e) {
-    out.replaceChildren(el('p', { class: 'error', text: 'Die Förderdaten konnten nicht geladen werden. Bitte Seite neu laden.' }));
+    if (version !== eingabeVersion) return;
+    out.replaceChildren(el('p', { class: 'error', text: 'Die Förderdaten konnten nicht geladen werden. Ihre Eingaben bleiben erhalten. Bitte prüfen Sie Ihre Verbindung und tippen Sie erneut auf „Förderungen prüfen“.' }));
   }
 });
