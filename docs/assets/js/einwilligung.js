@@ -188,7 +188,19 @@
           window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
           if (!zustand.widerrufWartet) {
             zustand.widerrufWartet = true;
-            window.googlefc.callbackQueue.push({ CONSENT_API_READY: () => { zustand.widerrufWartet = false; window.googlefc.showRevocationMessage(); } });
+            window.googlefc.callbackQueue.push({ CONSENT_API_READY: () => {
+              zustand.widerrufWartet = false;
+              const cmp = window.googlefc;
+              if (cmp && typeof cmp.showRevocationMessage === 'function') {
+                cmp.showRevocationMessage();
+              } else {
+                const hinweis = document.getElementById('privacy-hint');
+                if (hinweis) {
+                  hinweis.hidden = false;
+                  hinweis.textContent = 'Die Google-Einwilligungsverwaltung ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.';
+                }
+              }
+            } });
           }
           const hinweis = document.getElementById('privacy-hint');
           if (hinweis) { hinweis.hidden = false; hinweis.textContent = 'Die Einstellungen öffnen sich, sobald der Einwilligungsdialog geladen ist. Ein Werbeblocker kann das verhindern.'; }
