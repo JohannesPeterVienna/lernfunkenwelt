@@ -5,9 +5,9 @@
   "adsense": {
     "client": "ca-pub-7811071715414905",
     "slots": {
-      "leaderboard": "",
-      "mobileBanner": "",
-      "incontent": "",
+      "leaderboard": "5774811012",
+      "mobileBanner": "5396758258",
+      "incontent": "7497607759",
       "sidebar": ""
     },
     "_hinweis": "Werbeplätze werden erst ausgegeben (und Platz reserviert), wenn hier eine Slot-ID eingetragen ist. Danach `npm run build` ausführen. Auto-Anzeigen im AdSense-Konto für diese Domain ausgeschaltet lassen."
