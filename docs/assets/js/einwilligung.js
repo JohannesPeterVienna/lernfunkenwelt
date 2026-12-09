@@ -151,12 +151,16 @@
   }
 
   function befuelleAnzeigen() {
+    // push({}) bezieht sich auf den nächsten uninitialisierten Platz im DOM,
+    // nicht auf das ins dieser Schleife. Verborgene Varianten deshalb zuerst
+    // entfernen, bevor irgendein Push erfolgt (auch wenn Google asynchron lädt).
+    document.querySelectorAll('ins.adsbygoogle[data-ad-slot]').forEach(ins => {
+      const box = ins.closest('.ad');
+      if (box && getComputedStyle(box).display === 'none') box.remove();
+    });
     const plaetze = document.querySelectorAll('ins.adsbygoogle[data-ad-slot]');
     plaetze.forEach(ins => {
       if (ins.dataset.lfwPush) return;
-      // Seitenleisten-Plätze nur auf breiten Bildschirmen befüllen (sonst ausgeblendet)
-      const box = ins.closest('.ad');
-      if (box && getComputedStyle(box).display === 'none') return;
       ins.dataset.lfwPush = '1';
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* Blocker: still ignorieren */ }
     });
