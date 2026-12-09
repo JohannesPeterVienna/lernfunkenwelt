@@ -186,6 +186,8 @@
         } else {
           window.googlefc = window.googlefc || {};
           window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+          const hinweis = document.getElementById('privacy-hint');
+          if (hinweis) { hinweis.hidden = false; hinweis.textContent = 'Die Einstellungen öffnen sich, sobald der Einwilligungsdialog geladen ist. Ein Werbeblocker kann das verhindern.'; }
           if (!zustand.widerrufWartet) {
             zustand.widerrufWartet = true;
             window.googlefc.callbackQueue.push({ CONSENT_API_READY: () => {
@@ -202,8 +204,6 @@
               }
             } });
           }
-          const hinweis = document.getElementById('privacy-hint');
-          if (hinweis) { hinweis.hidden = false; hinweis.textContent = 'Die Einstellungen öffnen sich, sobald der Einwilligungsdialog geladen ist. Ein Werbeblocker kann das verhindern.'; }
         }
       });
     });
